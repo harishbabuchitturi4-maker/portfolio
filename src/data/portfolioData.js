@@ -118,9 +118,11 @@ export const PORTFOLIO_DATA = {
     heading: "Let's Connect",
     description:
       'Have an opportunity, project idea, or collaboration in mind? Feel free to connect with me.',
-    // Optional real form endpoint (e.g., Formspree / Web3Forms). When unset, form clearly reports
-    // that backend integration is required and provides a pre-filled email fallback.
-    endpoint: import.meta.env.VITE_CONTACT_ENDPOINT || null,
+    endpoint:
+      import.meta.env.VITE_CONTACT_ENDPOINT || 'https://api.web3forms.com/submit',
+    web3formsAccessKey:
+      import.meta.env.VITE_WEB3FORMS_KEY ||
+      'b8b5327d-484e-4d3b-9695-f961f51f2688',
   },
 
   footer: {

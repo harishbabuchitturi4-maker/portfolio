@@ -120,11 +120,11 @@ export function Contact({ prefillSubject }) {
       return;
     }
 
-    if (!contact.endpoint) {
+    if (!contact.endpoint || !contact.web3formsAccessKey) {
       setSubmitState({
         status: 'backend-required',
         message:
-          'Backend form service is not configured yet, so this message was not transmitted automatically. Connect a real endpoint (VITE_CONTACT_ENDPOINT) or send directly via your email app below.',
+          'Backend form service is not configured yet, so this message was not transmitted automatically. Connect a real endpoint or send directly via your email app below.',
       });
       return;
     }
@@ -138,6 +138,8 @@ export function Contact({ prefillSubject }) {
           Accept: 'application/json',
         },
         body: JSON.stringify({
+          access_key: contact.web3formsAccessKey,
+          from_name: `${personal.displayName} Portfolio`,
           name: values.name.trim(),
           email: values.email.trim(),
           subject: values.subject.trim(),
@@ -145,8 +147,9 @@ export function Contact({ prefillSubject }) {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Submission request failed');
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.message || 'Submission request failed');
       }
 
       setValues(INITIAL_FORM);
@@ -154,13 +157,15 @@ export function Contact({ prefillSubject }) {
       setErrors({});
       setSubmitState({
         status: 'success',
-        message: 'Thank you. Your message has been delivered successfully.',
+        message: 'Thank you. Your message has been sent successfully.',
       });
-    } catch {
+    } catch (error) {
       setSubmitState({
         status: 'error',
         message:
-          'Unable to send right now. Please try again or email directly using the link on this page.',
+          error?.message && error.message !== 'Failed to fetch'
+            ? `Unable to send message: ${error.message}`
+            : 'Unable to send right now. Please try again or email directly using the button below.',
       });
     }
   };
@@ -394,7 +399,13 @@ export function Contact({ prefillSubject }) {
             {submitState.status === 'error' && (
               <div className="form-notice form-notice--error" role="alert">
                 <AlertCircle size={18} strokeWidth={2} className="form-notice__icon" />
-                <p className="form-notice__text">{submitState.message}</p>
+                <div className="form-notice__body">
+                  <p className="form-notice__text">{submitState.message}</p>
+                  <a href={buildMailtoHref()} className="btn btn--secondary form-notice__btn">
+                    <Mail size={15} strokeWidth={2} />
+                    <span>Open Pre-filled Email</span>
+                  </a>
+                </div>
               </div>
             )}
 
